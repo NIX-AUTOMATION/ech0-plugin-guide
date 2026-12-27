@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "guide",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "repository": "https://github.com/NIX-AUTOMATION/ech0-plugin-guide",
   "author": "nix",
   "type": "plugin",
@@ -117,8 +117,8 @@
     "icon": "mark-guide",
     "screens": {
       "guias": {
-        "in": "settings",
         "section": "help",
+        "commands": [{"label": {"es": "Guías", "en": "Guides"}, "keywords": {"es": "Qué hace cada plugin y cómo usarlo", "en": "What each plugin does and how to use it"}, "order": 90}],
         "label": {
           "es": "Guías",
           "en": "Guides"

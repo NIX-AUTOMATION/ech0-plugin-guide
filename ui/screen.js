@@ -444,4 +444,7 @@
   }
 
   shell.screen("guias", { title: "Guías", render, leave: stopPolling, cache: false });
+  // Its line in the side menu and its app on the Home, right under the Marketplace (Hector, 27-dec-2026); its row in
+  // Ajustes › Ayuda stays (`section`).
+  shell.nav({ value: "guias", label: { es: "Guías", en: "Guides" }, after: "tienda" });
 })();

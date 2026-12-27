@@ -36,7 +36,7 @@ def _wait(predicate, seconds=5.0):
 
 def test_the_ficha_is_api_4_and_keeps_its_interface():
     ficha = json.loads((FOLDER / "ech0.json").read_text(encoding="utf-8"))
-    assert (ficha["api"], ficha["name"], ficha["version"]) == (4, "guide", "2.1.1")
+    assert (ficha["api"], ficha["name"], ficha["version"]) == (4, "guide", "2.1.2")
     assert ficha["start"] == {"runtime": "python", "args": ["-m", "ech0_plugin"]}
     assert ficha["provides"] == [["nix.guide", 1], ["nix.tools", 1], ["nix.cards", 1]]
     # No ech0.* and no nix.os (SEAMS.md 14:00, A17); every need optional (A07).
@@ -169,3 +169,14 @@ def test_the_fallback_words_are_the_ai_side_s_own():
         mine = TOOLS[tool["name"]]
         assert (tool["description"], tool["input_schema"], tool["annotations"]) == (
             mine["description"], mine["input_schema"], mine["annotations"])
+
+
+def test_it_has_its_line_in_the_menu_and_its_row_in_ajustes():
+    """Hector, 27-dec-2026: «Guías» is in the side menu and on the Home. So it is not placed `in` Ajustes (its header
+    shows the menu, not a way back there), and its row in Ajustes › Ayuda stays."""
+    root = Path(__file__).resolve().parents[1]
+    placed = json.loads((root / "ech0.json").read_text(encoding="utf-8"))["placement"]["screens"]["guias"]
+    assert "in" not in placed and placed["section"] == "help"
+    screen = (root / "ui" / "screen.js").read_text(encoding="utf-8")
+    line = 'shell.nav({ value: "guias", label: { es: "Guías", en: "Guides" }, after: "tienda" });'
+    assert line in screen and screen.index('shell.screen("guias"') < screen.index(line)
