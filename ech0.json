@@ -1,7 +1,8 @@
 {
   "format": 1,
   "name": "guide",
-  "version": "2.1.0",
+  "version": "2.1.1",
+  "repository": "https://github.com/NIX-AUTOMATION/ech0-plugin-guide",
   "author": "nix",
   "type": "plugin",
   "api": 4,
