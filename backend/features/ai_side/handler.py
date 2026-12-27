@@ -109,7 +109,7 @@ STEPS = {
                           "my-greeting is practice: it keeps its name and stays on their computer."],
               "tools": "none: nothing is prepared, sent or published for the Marketplace in this step",
               "done_with": {"action": "complete", "step": "share"}},
-    "more": {"explain": ["Every plugin brings its own guide, in ECH0 under Settings › Guides; the guides tool reads "
+    "more": {"explain": ["Every plugin brings its own guide, in ECH0 under Settings › Areyto; the guides tool reads "
                          "any of them."],
              "done_with": {"action": "complete", "step": "more"}, "ends_journey": True},
 }
@@ -117,12 +117,12 @@ STEPS = {
 NOT_ON = {
     rules.NEW: {"offer": True, "note": "The person has not started the journey; ECH0's welcome screen offers it. "
                                        "Completing or skipping the step below starts it."},
-    rules.SKIPPED: {"offer": False, "note": "The person skipped the journey. It waits in ECH0 under Ajustes › Guías "
-                                           "(Settings › Guides); completing a step here starts it again."},
-    rules.HIDDEN: {"offer": False, "note": "The person hid the journey's card. It waits in ECH0 under Ajustes › Guías "
-                                          "(Settings › Guides)."},
+    rules.SKIPPED: {"offer": False, "note": "The person skipped the journey. It waits in ECH0 under Ajustes › Areyto "
+                                           "(Settings › Areyto); completing a step here starts it again."},
+    rules.HIDDEN: {"offer": False, "note": "The person hid the journey's card. It waits in ECH0 under Ajustes › Areyto "
+                                          "(Settings › Areyto)."},
     rules.OFFERED: {"offer": False, "note": "The person used ECH0 before the journey existed, so it is not offered. "
-                                            "It waits in ECH0 under Ajustes › Guías (Settings › Guides)."},
+                                            "It waits in ECH0 under Ajustes › Areyto (Settings › Areyto)."},
 }
 
 FINISHED = {"offer": False, "note": "The journey is finished; the guides tool reads what each plugin does."}

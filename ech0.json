@@ -8,16 +8,16 @@
   "api": 4,
   "ech0": "0.35.0",
   "title": {
-    "es": "Guía",
-    "en": "Guide"
+    "es": "Areyto",
+    "en": "Areyto"
   },
   "summary": {
     "es": "Qué hace cada plugin y cómo usarlo.",
     "en": "What each plugin does and how to use it."
   },
   "description": {
-    "es": "Tu primer recorrido por ECH0, la tarjeta de progreso en Inicio y Ajustes › Guías, donde cada plugin enseña qué hace y cómo usarlo.",
-    "en": "Your first journey through ECH0, the progress card on Home, and Settings › Guides, where every plugin shows what it does and how to use it."
+    "es": "Tu primer recorrido por ECH0, la tarjeta de progreso en Inicio y Ajustes › Areyto, donde cada plugin enseña qué hace y cómo usarlo.",
+    "en": "Your first journey through ECH0, the progress card on Home, and Settings › Areyto, where every plugin shows what it does and how to use it."
   },
   "licence": "MIT",
   "price": {
@@ -93,8 +93,8 @@
   "ui": {
     "settings": {
       "label": {
-        "es": "Guías",
-        "en": "Guides"
+        "es": "Areyto",
+        "en": "Areyto"
       },
       "screen": "guias"
     }
@@ -118,10 +118,10 @@
     "screens": {
       "guias": {
         "section": "help",
-        "commands": [{"label": {"es": "Guías", "en": "Guides"}, "keywords": {"es": "Qué hace cada plugin y cómo usarlo", "en": "What each plugin does and how to use it"}, "order": 90}],
+        "commands": [{"label": {"es": "Areyto", "en": "Areyto"}, "keywords": {"es": "Qué hace cada plugin y cómo usarlo", "en": "What each plugin does and how to use it"}, "order": 90}],
         "label": {
-          "es": "Guías",
-          "en": "Guides"
+          "es": "Areyto",
+          "en": "Areyto"
         },
         "search": [
           {

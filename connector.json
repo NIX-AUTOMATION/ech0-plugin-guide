@@ -5,8 +5,8 @@
       "name": "nix.guide",
       "version": 1,
       "summary": {
-        "es": "Guía: tu primer recorrido y las guías de cada plugin",
-        "en": "Guide: your first journey and every plugin's guide"
+        "es": "Areyto: tu primer recorrido y las guías de cada plugin",
+        "en": "Areyto: your first journey and every plugin's guide"
       },
       "operations": [
         {

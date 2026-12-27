@@ -179,7 +179,7 @@
       const rows = names.map((name) => {
         const g = mine.find((x) => x.name === name);
         const c = carried.find((x) => x.name === name);
-        // Its own title, as Ajustes › Guías names it (Guide's words for the six it knows), so no plugin needs a line here.
+        // Its own title, as Ajustes › Areyto names it (Guide's words for the six it knows), so no plugin needs a line here.
         const shown = g ? titleOf(w, T, g) : nameOf(w, T, name);
         const found = check && (check.updates || []).find((u) => u.name === name && u.available);
         if (!g && c && (c.state === "removed" || c.state === "missing")) {
@@ -331,7 +331,7 @@
       shareBox,
       buttons(onward("share"), decline, skip("share", () => move(next("share"))))));
 
-    // 6. Sigue aprendiendo en Guías: what was left, each with «Hacerlo ahora» (the card only when something was).
+    // 6. Sigue aprendiendo en Areyto: what was left, each with «Hacerlo ahora» (the card only when something was).
     const leftBox = el("gr-stack", { gap: "0" });
     const leftCard = el("gr-card", { style: BOX }, leftBox);
     function drawMore() {
@@ -358,7 +358,7 @@
   async function listView(holder, T) {
     const w = wordOf(T);
     const [j, guides] = await Promise.all([api.guide.journey().catch(() => null), api.plugins.guides().catch(() => [])]);
-    // Someone who already used ECH0 found Guías: the one-time «Nuevo: Guías» card on Inicio has done its job.
+    // Someone who already used ECH0 found Guías: the one-time «Nuevo: Areyto» card on Inicio has done its job.
     if (j && j.status === "offered") api.guide.hide().catch(() => { /* the card stays; nothing else depends on it */ });
     const parts = [el("gr-hero", { heading: w("title"), lead: w("lead") })];
     if (j) {
@@ -432,9 +432,9 @@
   async function render(view, frame) {
     stopPolling();
     // The frame first (the shell shows it as soon as render returns); the page fills the holder once read.
-    frame.title = view === "recorrido" ? say("Tu primer recorrido", "Your first journey") : say("Guías", "Guides");
+    frame.title = view === "recorrido" ? say("Tu primer recorrido", "Your first journey") : say("Areyto", "Areyto");
     // One plugin's guide goes back to the list; the journey keeps the menu (≡), as every main screen does.
-    if (view && view !== "recorrido") { frame.back = "#"; frame.backLabel = say("Guías", "Guides"); }
+    if (view && view !== "recorrido") { frame.back = "#"; frame.backLabel = say("Areyto", "Areyto"); }
     const holder = el("div", {}, state("loading"));
     frame.page.append(holder);
     const T = await words();
@@ -443,8 +443,8 @@
     return listView(holder, T);
   }
 
-  shell.screen("guias", { title: "Guías", render, leave: stopPolling, cache: false });
+  shell.screen("guias", { title: "Areyto", render, leave: stopPolling, cache: false });
   // Its line in the side menu and its app on the Home, right under the Marketplace (Hector, 27-dec-2026); its row in
   // Ajustes › Ayuda stays (`section`).
-  shell.nav({ value: "guias", label: { es: "Guías", en: "Guides" }, after: "tienda" });
+  shell.nav({ value: "guias", label: { es: "Areyto", en: "Areyto" }, after: "tienda" });
 })();
