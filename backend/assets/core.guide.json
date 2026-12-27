@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "steps": [
+    {"title": {"es": "Plugins", "en": "Plugins"},
+     "text": {"es": "En Plugins ves todo lo que tienes instalado: si está funcionando, quién lo hizo y qué puede hacer. Desde ahí lo detienes, lo vuelves a encender o lo quitas.", "en": "In Plugins you see everything you have installed: whether it is running, who made it and what it can do. From there you stop it, turn it back on or remove it."},
+     "place": "/v1/plugins"},
+    {"title": {"es": "Ajustes", "en": "Settings"},
+     "text": {"es": "En Ajustes eliges el idioma y la apariencia, y ves qué IAs pueden usar ECH0 en tu computadora.", "en": "In Settings you pick the language and the look, and see which AIs may use ECH0 on your computer."},
+     "place": "/v1/ajustes"},
+    {"title": {"es": "Conecta tu IA", "en": "Connect your AI"},
+     "text": {"es": "Tu IA usa ECH0 cuando la conectas. Elige la tuya, copia la instrucción y pégala en un chat nuevo.", "en": "Your AI uses ECH0 once you connect it. Pick yours, copy the instruction and paste it into a new chat."},
+     "place": "/v1/ajustes#conectar"}
+  ]
+}

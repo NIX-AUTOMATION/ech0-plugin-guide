@@ -1,0 +1,139 @@
+{
+  "format": 1,
+  "name": "guide",
+  "version": "2.1.0",
+  "author": "nix",
+  "type": "plugin",
+  "api": 4,
+  "ech0": "0.35.0",
+  "title": {
+    "es": "Guía",
+    "en": "Guide"
+  },
+  "summary": {
+    "es": "Qué hace cada plugin y cómo usarlo.",
+    "en": "What each plugin does and how to use it."
+  },
+  "description": {
+    "es": "Tu primer recorrido por ECH0, la tarjeta de progreso en Inicio y Ajustes › Guías, donde cada plugin enseña qué hace y cómo usarlo.",
+    "en": "Your first journey through ECH0, the progress card on Home, and Settings › Guides, where every plugin shows what it does and how to use it."
+  },
+  "licence": "MIT",
+  "price": {
+    "model": "free"
+  },
+  "permissions": {},
+  "start": {
+    "runtime": "python",
+    "args": [
+      "-m",
+      "ech0_plugin"
+    ]
+  },
+  "platforms": [
+    "macos",
+    "linux",
+    "windows"
+  ],
+  "provides": [
+    [
+      "nix.guide",
+      1
+    ],
+    [
+      "nix.tools",
+      1
+    ],
+    [
+      "nix.cards",
+      1
+    ]
+  ],
+  "consumes": [
+    [
+      "nix.mcp",
+      2,
+      "optional"
+    ],
+    [
+      "nix.agent",
+      1,
+      "optional"
+    ],
+    [
+      "nix.memory",
+      1,
+      "optional"
+    ],
+    [
+      "nix.account",
+      1,
+      "optional"
+    ],
+    [
+      "nix.marketplace",
+      1,
+      "optional"
+    ],
+    [
+      "nix.maker",
+      1,
+      "optional"
+    ],
+    [
+      "nix.live",
+      1,
+      "optional"
+    ]
+  ],
+  "events": [
+    "ToolCalled"
+  ],
+  "ui": {
+    "settings": {
+      "label": {
+        "es": "Guías",
+        "en": "Guides"
+      },
+      "screen": "guias"
+    }
+  },
+  "full_access": {
+    "panel": "ui/screen.js"
+  },
+  "privileges": {
+    "tools": [
+      "welcome",
+      "welcome_step",
+      "guides"
+    ],
+    "screens": [
+      "guias"
+    ]
+  },
+  "placement": {
+    "order": 10,
+    "icon": "mark-guide",
+    "screens": {
+      "guias": {
+        "in": "settings",
+        "section": "help",
+        "label": {
+          "es": "Guías",
+          "en": "Guides"
+        },
+        "search": [
+          {
+            "at": [
+              {
+                "es": "Ayuda",
+                "en": "Help"
+              }
+            ],
+            "words": "como how ayuda help"
+          }
+        ]
+      }
+    }
+  }
+}

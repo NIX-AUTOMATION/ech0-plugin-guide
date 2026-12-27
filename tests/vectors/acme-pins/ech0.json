@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "name": "acme-pins",
+  "version": "1.0.0",
+  "author": "acme",
+  "type": "plugin",
+  "api": 3,
+  "ech0": "0.27.0",
+  "title": {"es": "Tablero", "en": "Board"},
+  "summary": {"es": "Notas fijadas en un tablero.", "en": "Notes pinned on a board."},
+  "description": {"es": "Un ejemplo de ECH0 0.27.0: define su propio contrato, acme.pins, en su connector.json, sin que ECH0 lo nombre en ninguna parte.",
+                  "en": "An ECH0 0.27.0 example: it defines its own contract, acme.pins, in its connector.json, and ECH0 names it nowhere."},
+  "licence": "MIT",
+  "price": {"model": "free"},
+  "permissions": {},
+  "provides": [["acme.pins", 1]],
+  "full_access": {"python": "backend"}
+}

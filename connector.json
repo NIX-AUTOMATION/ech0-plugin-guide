@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "contracts": [
+    {
+      "name": "nix.guide",
+      "version": 1,
+      "summary": {
+        "es": "Guía: tu primer recorrido y las guías de cada plugin",
+        "en": "Guide: your first journey and every plugin's guide"
+      },
+      "operations": [
+        {
+          "name": "journey.get",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ]
+        },
+        {
+          "name": "journey.start",
+          "kind": "write",
+          "echo": "kind"
+        },
+        {
+          "name": "journey.mark",
+          "kind": "write",
+          "echo": "kind",
+          "fields": {
+            "step": {
+              "type": "text",
+              "max": 200,
+              "lines": false,
+              "nullable": true
+            },
+            "state": {
+              "type": "text",
+              "max": 64,
+              "lines": false,
+              "nullable": true
+            }
+          }
+        },
+        {
+          "name": "journey.skip_all",
+          "kind": "write",
+          "echo": "kind"
+        },
+        {
+          "name": "journey.restart",
+          "kind": "write",
+          "echo": "kind"
+        },
+        {
+          "name": "journey.hide",
+          "kind": "write",
+          "echo": "kind"
+        },
+        {
+          "name": "guides.list",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ]
+        },
+        {
+          "name": "guides.get",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ],
+          "fields": {
+            "name": {
+              "type": "text",
+              "max": 200,
+              "lines": false,
+              "nullable": true
+            }
+          }
+        },
+        {
+          "name": "welcome.get",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ]
+        },
+        {
+          "name": "welcome.set",
+          "kind": "write",
+          "echo": "kind"
+        },
+        {
+          "name": "packages.guide",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ],
+          "fields": {
+            "name": {
+              "type": "text",
+              "max": 200,
+              "lines": false,
+              "nullable": true
+            }
+          }
+        },
+        {
+          "name": "guides.all",
+          "kind": "read",
+          "callers": [
+            "screens",
+            "*"
+          ]
+        }
+      ]
+    }
+  ]
+}

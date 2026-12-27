@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "steps": [
+    {"title": {"es": "Qué hace", "en": "What it does"},
+     "text": {"es": "Guía te acompaña en tu primer recorrido por ECH0 y reúne aquí la guía de cada plugin que tienes.", "en": "Guide walks you through your first journey in ECH0 and gathers here the guide of every plugin you have."}},
+    {"title": {"es": "Tu primer recorrido", "en": "Your first journey"},
+     "text": {"es": "Seis pasos cortos: qué es ECH0, tus plugins de NIX, conectar tu IA, hacer tu primer plugin con tu IA, cómo compartir en el Marketplace y dónde seguir aprendiendo. Puedes saltar cualquiera y volver a empezar cuando quieras.", "en": "Six short steps: what ECH0 is, your NIX plugins, connecting your AI, making your first plugin with your AI, how to share in the Marketplace and where to keep learning. You can skip any of them and start over whenever you want."},
+     "place": "/v1/guias#recorrido"},
+    {"title": {"es": "La tarjeta en Inicio", "en": "The card on Home"},
+     "text": {"es": "Mientras haces el recorrido, Inicio te dice en qué paso vas. «Ocultar» la quita; el recorrido sigue aquí.", "en": "While you take the journey, Home tells you which step you are on. “Hide” takes it away; the journey stays here."},
+     "place": "/v1/inicio"}
+  ]
+}

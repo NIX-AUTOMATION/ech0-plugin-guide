@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ech0:schema:guide:1",
+  "title": "guide.json: a package's guide, format 1 or 2",
+  "description": "The steps ECH0 shows in Ajustes \u203a Gu\u00edas for a package: a file at the package root, not a key of ech0.json. Spec: docs/marketplace/guide-format.md. Format 2 (ECH0 0.27.0 and later) lets a step carry kind and data, passed through untouched to whoever shows guides. Rules beyond the schema (Unicode NFC, a shell route as place only for author nix or a screen the package declares in its connector.json, data at most 4 KiB, a format 2 guide only for \"ech0\" 0.27.0 or later) are checked by ECH0 and by the store's review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "steps"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "format": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "text"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "place": {
+          "$ref": "#/$defs/place"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "data": {
+          "$ref": "#/$defs/data"
+        }
+      }
+    },
+    "title": {
+      "description": "One line in each language, at most 60 characters; one language may be missing (ECH0 shows the other).",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "es"
+          ]
+        },
+        {
+          "required": [
+            "en"
+          ]
+        }
+      ],
+      "properties": {
+        "es": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 60
+            }
+          ]
+        },
+        "en": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/line"
+            },
+            {
+              "maxLength": 60
+            }
+          ]
+        }
+      }
+    },
+    "text": {
+      "description": "Plain text in each language, at most 400 characters, line breaks allowed; one language may be missing.",
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "es"
+          ]
+        },
+        {
+          "required": [
+            "en"
+          ]
+        }
+      ],
+      "properties": {
+        "es": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/plain"
+            },
+            {
+              "maxLength": 400
+            }
+          ]
+        },
+        "en": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/plain"
+            },
+            {
+              "maxLength": 400
+            }
+          ]
+        }
+      }
+    },
+    "line": {
+      "description": "Plain text on one line: no control, format or separator character, no < or > (no HTML), no link.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb<>]+$",
+      "not": {
+        "pattern": "://|www\\."
+      }
+    },
+    "plain": {
+      "description": "As line, but \\n is allowed.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f-\\u009f\\u00ad\\u0600-\\u0605\\u061c\\u06dd\\u070f\\u180e\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f\\ufeff\\ufff9-\\ufffb<>]+$",
+      "not": {
+        "pattern": "://|www\\."
+      }
+    },
+    "place": {
+      "description": "Where \u00abLl\u00e9vame ah\u00ed\u00bb opens: a fragment of the plugin's own screen ('#\u2026'), or a shell route ('/v1/<screen>', optionally with its fragment) for a package by author nix or for a screen the package declares in its connector.json.",
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^(#[A-Za-z0-9_/-]{1,64}|/v1/[a-z]{2,32}(#[A-Za-z0-9_/-]{1,64})?)$"
+    },
+    "kind": {
+      "description": "Format 2: what kind of step it is, a dotted name (maker.checklist); a reader that does not know it shows the step's title and text.",
+      "type": "string",
+      "maxLength": 96,
+      "pattern": "^[a-z][a-z0-9-]{1,63}\\.[a-z][a-z0-9_-]{0,31}$"
+    },
+    "data": {
+      "description": "Format 2: the step's own data for a reader of its kind, an object of at most 4 KiB (checked by ECH0), passed through untouched.",
+      "type": "object"
+    }
+  },
+  "if": {
+    "properties": {
+      "format": {
+        "const": 1
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "steps": {
+        "items": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "required": [
+                  "data"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

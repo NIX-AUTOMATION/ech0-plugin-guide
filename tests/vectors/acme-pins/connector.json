@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "contracts": [
+    {
+      "name": "acme.pins",
+      "version": 1,
+      "summary": {"es": "Notas fijadas en un tablero", "en": "Notes pinned on a board"},
+      "operations": [
+        {"name": "pins.list", "kind": "read", "callers": ["screens", "*"],
+         "fields": {"before": {"type": "id"}, "limit": {"type": "int", "min": 1, "max": 50}}},
+        {"name": "pins.get", "kind": "read", "callers": ["screens", "*"],
+         "fields": {"id": {"type": "id", "required": true}}},
+        {"name": "pins.count", "kind": "read"},
+        {"name": "board.export", "kind": "read", "answer": "download"},
+        {"name": "pins.add", "kind": "write", "callers": ["screens", "acme-digest"], "echo": "id",
+         "summary": {"es": "fijar una nota en tu tablero", "en": "pin a note on your board"},
+         "fields": {"text": {"type": "text", "max": 280, "required": true, "lines": false},
+                    "color": {"type": "enum", "values": ["sun", "sea", "leaf"]}}},
+        {"name": "pins.remove", "kind": "write", "echo": "id", "fields": {"id": {"type": "id", "required": true}}},
+        {"name": "pins.like", "kind": "write", "callers": ["screens", "+"],
+         "summary": {"es": "marcar una nota con un corazón", "en": "heart a note"},
+         "fields": {"id": {"type": "id", "required": true}, "on": {"type": "bool", "required": true}}},
+        {"name": "board.clear", "kind": "write", "proof": "presence"},
+        {"name": "board.reveal", "kind": "write", "where": "this_computer", "echo": "none"}
+      ],
+      "meta": {"acme.docs": "https://acme.example/pins"}
+    }
+  ],
+  "screens": [{"name": "pins", "title": {"es": "Tablero", "en": "Board"}, "meta": {"acme.icon": "bell"}}],
+  "ui": {"csp": []},
+  "about": {
+    "stays": {"es": "Tus notas se quedan en esta computadora hasta que borres el plugin.",
+              "en": "Your notes stay on this computer until you remove the plugin."},
+    "absent": {"es": "El tablero no está funcionando ahora.", "en": "The board is not running now."}
+  }
+}

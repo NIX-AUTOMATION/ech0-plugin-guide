@@ -1,0 +1,4 @@
+{"format": 2, "steps": [
+  {"title": {"es": "Fija tu primera nota", "en": "Pin your first note"},
+   "text": {"es": "Abre el tablero y escribe algo.", "en": "Open the board and write something."},
+   "place": "/v1/pins", "kind": "acme.checklist", "data": {"items": ["abrir", "escribir"]}}]}
