@@ -3,8 +3,12 @@
  * ECH0 loads while Guide runs on this computer. It registers one screen at its top level and draws everything with
  * the Graphite pieces the shell already uses; every text goes in with textContent (ech0Shell.el).
  *
- *   /v1/guias             Guías: «Tu primer recorrido», then the guides by NIX, by other creators and made by you
+ *   /v1/guias             Areyto's home (guide 2.2.0, Hector 30-dec-2026; ui/features/home): the Marketplace's hero
+ *                         card, then «Primeros pasos» (the journey's steps), «Conceptos clave» and «Plugins» (each
+ *                         installed plugin's guide), rows with a name and ›
  *   /v1/guias#recorrido   the first journey: gr-steps (static, hero), a main button and «Saltar» on every step
+ *   /v1/guias#recorrido/<step>  the journey opened on that step (a row of «Primeros pasos»)
+ *   /v1/guias#concepto/<id>     one key concept's page (ui/features/concepts), its words static in ui/i18n.json
  *   /v1/guias#<name>      one plugin's guide (gr-steps with Atrás, Siguiente, Listo; «Llévame ahí» opens its place)
  *
  * Its words are ui/i18n.json (the same file Guide's card on Inicio reads). The journey is nix.guide v1
@@ -81,13 +85,13 @@
     return () => { clearTimeout(timer); off(); };
   }
 
-  async function journeyView(holder, T) {
+  async function journeyView(holder, T, openOn = "") {
     const w = wordOf(T);
     let j = await api.guide.journey();
     if (j.status === "new" || j.status === "offered") j = await api.guide.start();
     const [guides, server] = await Promise.all([api.plugins.guides().catch(() => []), api.publishing.server().catch(() => null)]);
 
-    const at = Math.max(0, STEPS.indexOf(j.step || "more"));
+    const at = Math.max(0, STEPS.indexOf(openOn || j.step || "more"));
     const steps = el("gr-steps", { static: true, hero: true, step: String(at), label: w("journey"),
       "progress-label": say("Paso {n} de {total}", "Step {n} of {total}") });
     const sections = STEPS.map((id) => el("section", { heading: w(`step.${id}`), "data-step": id }));
@@ -354,42 +358,50 @@
     if (STEPS[at] === "ai") watchAI(); else follow();
   }
 
-  // ── Guías: the list ──────────────────────────────────────────────────────────────────────────────────────────
-  async function listView(holder, T) {
+  // ── Areyto's home and a key concept's page: their own feature modules ──────────────────────────────────────
+  // ui/features/home (the hero card, «Primeros pasos», «Conceptos clave», «Plugins») and ui/features/concepts (one
+  // concept's page), loaded once, with this version in their address so an update never keeps an old copy.
+  const VERSION = "2.2.0";
+  const feature = (path) => import(api.plugins.pageUrl(NAME, path) + "?v=" + VERSION);
+  let homeRead = null;
+  const home = () => {
+    if (!homeRead) {
+      homeRead = Promise.all([feature("ui/features/home/domain.js"), feature("ui/features/home/view.js")]);
+      homeRead.catch(() => { homeRead = null; });
+    }
+    return homeRead;
+  };
+  // The hero card is the Marketplace's own (nix-marketplace ui/tienda.js `.s-ech0-card`, Hector 3-dec): the theme's
+  // gradient upside down, the mark, one line and the name in spaced caps. Its rules, once, under this plugin's class.
+  function cardStyle(card) {
+    if (document.getElementById(card + "-style")) return;
+    document.head.append(el("style", { id: card + "-style" },
+      `.${card} { display: grid; justify-items: center; gap: 24px; padding: 96px 24px; border-radius: var(--radius-row-lg, 16px);`
+      + " text-align: center; color: var(--text); overflow: hidden;"
+      + " background: linear-gradient(180deg, var(--backdrop-base, #000), var(--backdrop-arch, #7f735d)); }"
+      + ` .${card} p { margin: 0; font-size: var(--gr-text-title2, 22px); font-weight: 300; letter-spacing: -0.01em; }`
+      + ` .${card} gr-icon { width: 56px; height: 56px; font-size: 56px; --icon-size: 56px; }`
+      + ` .${card}-name { display: inline-flex; align-items: center; gap: 14px; font-size: var(--gr-text-title1, 26px); font-weight: 300; letter-spacing: 0.28em; margin-right: -0.28em; }`));
+  }
+
+  async function homeView(holder, T) {
     const w = wordOf(T);
-    const [j, guides] = await Promise.all([api.guide.journey().catch(() => null), api.plugins.guides().catch(() => [])]);
-    // Someone who already used ECH0 found Guías: the one-time «Nuevo: Areyto» card on Inicio has done its job.
+    const [[, view], j, guides] = await Promise.all([home(), api.guide.journey().catch(() => null), api.plugins.guides().catch(() => [])]);
+    // Someone who already used ECH0 found Areyto: the one-time «Nuevo: Areyto» card on Inicio has done its job.
     if (j && j.status === "offered") api.guide.hide().catch(() => { /* the card stays; nothing else depends on it */ });
-    const parts = [el("gr-hero", { heading: w("title"), lead: w("lead") })];
-    if (j) {
-      // «Hecho» only for a journey that reached its end (skipped steps after «Saltar todo» are not done: «Seguir»
-      // begins it again); the count is of the steps really done.
-      const finished = j.status === "done" || (j.status === "hidden" && j.step === null);
-      const doneSteps = (j.steps || []).filter((x) => x.state === "done").length;
-      const act = el("gr-button", { slot: "end", variant: finished ? "ghost" : "primary", onclick: async () => {
-        try { await (finished ? api.guide.restart() : api.guide.start()); } catch (e) { fail(e); return; }
-        go("#recorrido");
-      } }, finished ? w("start_over") : w("continue"));
-      parts.push(el("gr-card", {}, el("gr-row", { wrap: true }, w("journey"),
-        el("span", { slot: "sub" }, finished ? w("finished") : w("progress", { n: doneSteps, total: j.total })), act)));
-    }
-    const count = (g) => (!g.steps ? w("no_guide") : g.steps.length === 1 ? w("step_count") : w("steps_count", { n: g.steps.length }));
-    const row = (g) => {
-      const r = el("gr-row", { interactive: true, wrap: true, "data-guide": g.name }, titleOf(w, T, g),
-        el("span", { slot: "sub" }, count(g)), el("span", { slot: "meta" }, "›"));
-      r.addEventListener("click", () => go("#" + encodeURIComponent(g.name)));
-      return r;
+    cardStyle(view.CARD);
+    const act = async (finished) => {
+      try { await (finished ? api.guide.restart() : api.guide.start()); } catch (e) { fail(e); return; }
+      go("#recorrido");
     };
-    const groups = [
-      ["by_nix", guides.filter((g) => g.author === HOUSE)],
-      ["by_others", guides.filter((g) => g.author !== HOUSE && g.source === "store")],
-      ["by_you", guides.filter((g) => g.author !== HOUSE && g.source !== "store")],
-    ];
-    for (const [key, list] of groups) {
-      if (!list.length) continue; // an empty section is not shown
-      parts.push(el("gr-stack", { gap: "8" }, el("gr-section-title", {}, w(key)), el("gr-stack", { gap: "0" }, ...list.map(row))));
-    }
-    holder.replaceChildren(el("gr-stack", { gap: "40" }, ...parts));
+    view.drawHome({ el, w, go, act, titleOf: (g) => titleOf(w, T, g) }, holder, { journey: j, guides, steps: STEPS });
+  }
+
+  async function conceptView(id, holder, T) {
+    const w = wordOf(T);
+    const view = await feature("ui/features/concepts/view.js");
+    shell.retitle(w(`concept.${id}.title`));
+    view.drawConcept({ el, w }, holder, id);
   }
 
   // ── one plugin's guide ───────────────────────────────────────────────────────────────────────────────────────
@@ -431,16 +443,20 @@
 
   async function render(view, frame) {
     stopPolling();
+    const [, step] = /^recorrido(?:\/([a-z]+))?$/.exec(view || "") || [];
+    const journey = /^recorrido(\/[a-z]+)?$/.test(view || "") && (!step || STEPS.includes(step));
     // The frame first (the shell shows it as soon as render returns); the page fills the holder once read.
-    frame.title = view === "recorrido" ? say("Tu primer recorrido", "Your first journey") : say("Areyto", "Areyto");
-    // One plugin's guide goes back to the list; the journey keeps the menu (≡), as every main screen does.
-    if (view && view !== "recorrido") { frame.back = "#"; frame.backLabel = say("Areyto", "Areyto"); }
+    frame.title = journey ? say("Tu primer recorrido", "Your first journey") : say("Areyto", "Areyto");
+    // One plugin's guide and a concept's page go back to Areyto; the journey keeps the menu (≡), as every main screen does.
+    if (view && !journey) { frame.back = "#"; frame.backLabel = say("Areyto", "Areyto"); }
     const holder = el("div", {}, state("loading"));
     frame.page.append(holder);
     const T = await words();
-    if (view === "recorrido") return journeyView(holder, T);
+    if (journey) return journeyView(holder, T, step || "");
+    const concept = /^concepto\/([a-z]+)$/.exec(view || "");
+    if (concept && T.es[`concept.${concept[1]}.title`]) return conceptView(concept[1], holder, T);
     if (view) return guideView(view, holder, T);
-    return listView(holder, T);
+    return homeView(holder, T);
   }
 
   shell.screen("guias", { title: "Areyto", render, leave: stopPolling, cache: false });
