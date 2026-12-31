@@ -11,6 +11,11 @@
  *   /v1/guias#concepto/<id>     one key concept's page (ui/features/concepts), its words static in ui/i18n.json
  *   /v1/guias#<name>      one plugin's guide (gr-steps with Atrás, Siguiente, Listo; «Llévame ahí» opens its place)
  *
+ * Beside the chat (guide 2.3.0, Hector 31-dec-2026; ui/features/surface): `guias` is a surface (surfaces.json), so the
+ * AI opens it there, moves to a key concept's page and opens one plugin's guide by its name (`abrir`). There a tap on
+ * one of its rows draws that page in the same place and the screen never retitles the chat: the address of the page
+ * under it never changes.
+ *
  * Its words are ui/i18n.json (the same file Guide's card on Inicio reads). The journey is nix.guide v1
  * (window.ech0.guide); the guides are Guide's own reading (window.ech0.plugins.guides(): nix.guide v1 guides.all).
  * While the journey is open it asks for it again every 3 seconds: on «Conecta tu IA» the step is done as soon as an AI
@@ -67,6 +72,9 @@
   /** A plugin's name as people read it: Guide's own words for NIX's, else its ech0.json's title, else its name. */
   const titleOf = (w, T, g) => (T.es[`name.${g.name}`] || !g.title ? nameOf(w, T, g.name) : say(g.title.es, g.title.en));
 
+  // How a view moves and names itself: on its own page, the shell's; beside the chat, in place (render's `hereOf`).
+  const here0 = { go, retitle: (text) => shell.retitle(text) };
+
   // ── the first journey ────────────────────────────────────────────────────────────────────────────────────────
   // The journey is read again when it changes, never on a clock (reactive rule 3): Guide says `journey.changed` on the
   // live channel for every write (the screen's, the AI's), and the AI's door and the account say when an AI connects.
@@ -85,7 +93,7 @@
     return () => { clearTimeout(timer); off(); };
   }
 
-  async function journeyView(holder, T, openOn = "") {
+  async function journeyView(holder, T, openOn = "", { go } = here0) {
     const w = wordOf(T);
     let j = await api.guide.journey();
     if (j.status === "new" || j.status === "offered") j = await api.guide.start();
@@ -361,9 +369,17 @@
   // ── Areyto's home and a key concept's page: their own feature modules ──────────────────────────────────────
   // ui/features/home (the hero card, «Primeros pasos», «Conceptos clave», «Plugins») and ui/features/concepts (one
   // concept's page), loaded once, with this version in their address so an update never keeps an old copy.
-  const VERSION = "2.2.0";
+  const VERSION = "2.3.0";
   const feature = (path) => import(api.plugins.pageUrl(NAME, path) + "?v=" + VERSION);
   let homeRead = null;
+  let surfaceRead = null;
+  const surface = () => {
+    if (!surfaceRead) {
+      surfaceRead = feature("ui/features/surface/domain.js");
+      surfaceRead.catch(() => { surfaceRead = null; });
+    }
+    return surfaceRead;
+  };
   const home = () => {
     if (!homeRead) {
       homeRead = Promise.all([feature("ui/features/home/domain.js"), feature("ui/features/home/view.js")]);
@@ -384,7 +400,7 @@
       + ` .${card}-name { display: inline-flex; align-items: center; gap: 14px; font-size: var(--gr-text-title1, 26px); font-weight: 300; letter-spacing: 0.28em; margin-right: -0.28em; }`));
   }
 
-  async function homeView(holder, T) {
+  async function homeView(holder, T, { go } = here0) {
     const w = wordOf(T);
     const [[, view], j, guides] = await Promise.all([home(), api.guide.journey().catch(() => null), api.plugins.guides().catch(() => [])]);
     // Someone who already used ECH0 found Areyto: the one-time «Nuevo: Areyto» card on Inicio has done its job.
@@ -397,20 +413,20 @@
     view.drawHome({ el, w, go, act, titleOf: (g) => titleOf(w, T, g) }, holder, { journey: j, guides, steps: STEPS });
   }
 
-  async function conceptView(id, holder, T) {
+  async function conceptView(id, holder, T, { retitle } = here0) {
     const w = wordOf(T);
     const view = await feature("ui/features/concepts/view.js");
-    shell.retitle(w(`concept.${id}.title`));
+    retitle(w(`concept.${id}.title`));
     view.drawConcept({ el, w }, holder, id);
   }
 
   // ── one plugin's guide ───────────────────────────────────────────────────────────────────────────────────────
-  async function guideView(name, holder, T) {
+  async function guideView(name, holder, T, { go, retitle } = here0) {
     const w = wordOf(T);
     const guides = await api.plugins.guides().catch(() => []);
     const g = guides.find((x) => x.name === name);
     const title = g ? titleOf(w, T, g) : nameOf(w, T, name);
-    shell.retitle(title);
+    retitle(title);
     if (!g || !g.steps || !g.steps.length) {
       // No guide: what its creator says (its summary) and what its AI side offers (its tools), as the core read them.
       const summary = g && g.summary ? say(g.summary.es, g.summary.en) : "";
@@ -441,8 +457,49 @@
     function count(x) { return x.steps.length === 1 ? w("step_count") : w("steps_count", { n: x.steps.length }); }
   }
 
+  // ── beside the chat (ui/features/surface) ────────────────────────────────────────────────────────────────────
+  const frames = new WeakMap(); // a frame's page → the frame, for the AI's action
+  /** The frame drawn again on another view, in the same place (beside the chat, where the AI's action runs). */
+  async function redraw(frame, view) {
+    frame.page.replaceChildren();
+    if (frame.dock) frame.dock.replaceChildren();
+    if (frame.end) frame.end.replaceChildren();
+    await render(view, frame);
+  }
+  /** The views' way to move and name themselves: beside the chat a fragment of this screen is drawn in place and the
+   *  chat keeps its title; on its own page, the shell's. */
+  function hereOf(frame, domain) {
+    if (!frame.inSide) return here0;
+    return {
+      go: (to) => {
+        const v = domain.inPlace(to, true);
+        return v === null ? go(to) : redraw(frame, v);
+      },
+      retitle: (text) => { frame.title = text; },
+    };
+  }
+  const notOpen = () => new Error(say("Areyto no está abierto.", "Areyto is not open."));
+  const actions = {
+    /** «abrir»: one installed plugin's guide, by its public name or its name, drawn in the same place. */
+    async abrir({ nombre = "" } = {}, { root } = {}) {
+      const frame = root && frames.get(root);
+      if (!frame || !root.isConnected) throw notOpen();
+      const [T, domain, guides] = await Promise.all([words(), surface(), api.plugins.guides().catch(() => [])]);
+      const w = wordOf(T);
+      const found = domain.guideNamed(guides, nombre, (g) => titleOf(w, T, g));
+      if (found.several) {
+        const names = found.several.join(", ");
+        throw new Error(say(`Hay varios: ${names}. Di cuál.`, `There are several: ${names}. Say which.`));
+      }
+      if (found.none) throw new Error(say(`No hay un plugin «${nombre}».`, `There is no plugin “${nombre}”.`));
+      await redraw(frame, found.name);
+      return say(`Guía de «${found.title}» abierta.`, `“${found.title}” guide open.`);
+    },
+  };
+
   async function render(view, frame) {
     stopPolling();
+    frames.set(frame.page, frame);
     const [, step] = /^recorrido(?:\/([a-z]+))?$/.exec(view || "") || [];
     const journey = /^recorrido(\/[a-z]+)?$/.test(view || "") && (!step || STEPS.includes(step));
     // The frame first (the shell shows it as soon as render returns); the page fills the holder once read.
@@ -451,15 +508,16 @@
     if (view && !journey) { frame.back = "#"; frame.backLabel = say("Areyto", "Areyto"); }
     const holder = el("div", {}, state("loading"));
     frame.page.append(holder);
-    const T = await words();
-    if (journey) return journeyView(holder, T, step || "");
+    const [T, domain] = await Promise.all([words(), surface()]);
+    const here = hereOf(frame, domain);
+    if (journey) return journeyView(holder, T, step || "", here);
     const concept = /^concepto\/([a-z]+)$/.exec(view || "");
-    if (concept && T.es[`concept.${concept[1]}.title`]) return conceptView(concept[1], holder, T);
-    if (view) return guideView(view, holder, T);
-    return homeView(holder, T);
+    if (concept && T.es[`concept.${concept[1]}.title`]) return conceptView(concept[1], holder, T, here);
+    if (view) return guideView(view, holder, T, here);
+    return homeView(holder, T, here);
   }
 
-  shell.screen("guias", { title: "Areyto", render, leave: stopPolling, cache: false });
+  shell.screen("guias", { title: "Areyto", render, leave: stopPolling, cache: false, actions });
   // Its line in the side menu and its app on the Home, right under the Marketplace (Hector, 27-dec-2026); its row in
   // Ajustes › Ayuda stays (`section`).
   shell.nav({ value: "guias", label: { es: "Areyto", en: "Areyto" }, after: "tienda" });
