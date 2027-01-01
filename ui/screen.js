@@ -369,7 +369,7 @@
   // ── Areyto's home and a key concept's page: their own feature modules ──────────────────────────────────────
   // ui/features/home (the hero card, «Primeros pasos», «Conceptos clave», «Plugins») and ui/features/concepts (one
   // concept's page), loaded once, with this version in their address so an update never keeps an old copy.
-  const VERSION = "2.3.1";
+  const VERSION = "2.3.2";
   const feature = (path) => import(api.plugins.pageUrl(NAME, path) + "?v=" + VERSION);
   let homeRead = null;
   let surfaceRead = null;

@@ -77,6 +77,15 @@ def test_the_home_is_the_hero_card_then_the_three_sections_in_hectors_order():
 
 
 @needs_node
+def test_each_section_is_one_card_whose_rows_are_flush_as_the_marketplaces():
+    got = _node(f'const holder = el("div", {{}}); v.drawHome(ports, holder, {{journey: {json.dumps(JOURNEY)}, guides: {json.dumps(GUIDES)}, steps: {json.dumps(STEPS)}}});'
+                ' const sections = holder.kids[0].kids.slice(1);'
+                ' console.log(JSON.stringify(sections.map((s) => [s.kids[1].tag, s.kids[1].kids[0].tag,'
+                ' s.find((e) => e.tag === "gr-row").every((r) => r.attrs.flush === true)])));')
+    assert got == [["gr-card", "gr-stack", True]] * 3
+
+
+@needs_node
 def test_primeros_pasos_keeps_the_progress_and_shows_each_step_where_it_stands():
     steps = _home()["rows"][0]
     assert steps[0] == ["Tu primer recorrido|1 de 6|Seguir", None]

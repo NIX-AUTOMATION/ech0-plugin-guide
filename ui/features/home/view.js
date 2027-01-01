@@ -17,14 +17,17 @@ export const CARD = "g-areyto-card";
 /** A row as ECH0's other screens have it: its name, a line under it when there is one, and ›. */
 function row(ports, attrs, name, sub, to) {
   const { el, go } = ports;
-  const r = el("gr-row", { interactive: true, wrap: true, ...attrs }, name,
+  const r = el("gr-row", { interactive: true, wrap: true, flush: true, ...attrs }, name,
     sub ? el("span", { slot: "sub" }, sub) : null, el("span", { slot: "meta" }, "›"));
   r.addEventListener("click", () => go(to));
   return r;
 }
 
+/** A section: its title, then its rows inside one card (the Marketplace's own, Hector 1-jan-2027). Its rows are
+ *  `flush` there, as the Marketplace's: the card's padding is their inset, not twice. */
 const section = (ports, key, ...rows) => ports.el("gr-stack", { gap: "8", "data-section": key },
-  ports.el("gr-section-title", {}, ports.w(`home.${key}`)), ports.el("gr-stack", { gap: "0" }, ...rows));
+  ports.el("gr-section-title", {}, ports.w(`home.${key}`)),
+  ports.el("gr-card", {}, ports.el("gr-stack", { gap: "0" }, ...rows)));
 
 /** The hero card: Areyto's mark and its line (no name: Hector, 1-jan-2027), over the theme's own gradient upside down. */
 export function heroCard(ports) {
@@ -41,7 +44,7 @@ export function gettingStarted(ports, journey, steps) {
   const finished = journeyFinished(journey);
   const button = el("gr-button", { slot: "end", variant: finished ? "ghost" : "primary", "data-act": "journey", onclick: () => act(finished) },
     finished ? w("start_over") : w("continue"));
-  const head = el("gr-row", { wrap: true, "data-row": "journey" }, w("journey"),
+  const head = el("gr-row", { wrap: true, flush: true, "data-row": "journey" }, w("journey"),
     el("span", { slot: "sub" }, finished ? w("finished") : w("progress", { n: stepsDone(journey), total: journey.total || steps.length })), button);
   const rows = stepRows(journey, steps).map((s) => {
     const note = stepNote(s);
