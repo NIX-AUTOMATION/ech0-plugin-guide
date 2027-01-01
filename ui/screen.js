@@ -369,7 +369,7 @@
   // ── Areyto's home and a key concept's page: their own feature modules ──────────────────────────────────────
   // ui/features/home (the hero card, «Primeros pasos», «Conceptos clave», «Plugins») and ui/features/concepts (one
   // concept's page), loaded once, with this version in their address so an update never keeps an old copy.
-  const VERSION = "2.3.0";
+  const VERSION = "2.3.1";
   const feature = (path) => import(api.plugins.pageUrl(NAME, path) + "?v=" + VERSION);
   let homeRead = null;
   let surfaceRead = null;
@@ -388,7 +388,7 @@
     return homeRead;
   };
   // The hero card is the Marketplace's own (nix-marketplace ui/tienda.js `.s-ech0-card`, Hector 3-dec): the theme's
-  // gradient upside down, the mark, one line and the name in spaced caps. Its rules, once, under this plugin's class.
+  // gradient upside down, the mark and one line (no name since 2.3.1). Its rules, once, under this plugin's class.
   function cardStyle(card) {
     if (document.getElementById(card + "-style")) return;
     document.head.append(el("style", { id: card + "-style" },
@@ -396,8 +396,7 @@
       + " text-align: center; color: var(--text); overflow: hidden;"
       + " background: linear-gradient(180deg, var(--backdrop-base, #000), var(--backdrop-arch, #7f735d)); }"
       + ` .${card} p { margin: 0; font-size: var(--gr-text-title2, 22px); font-weight: 300; letter-spacing: -0.01em; }`
-      + ` .${card} gr-icon { width: 56px; height: 56px; font-size: 56px; --icon-size: 56px; }`
-      + ` .${card}-name { display: inline-flex; align-items: center; gap: 14px; font-size: var(--gr-text-title1, 26px); font-weight: 300; letter-spacing: 0.28em; margin-right: -0.28em; }`));
+      + ` .${card} gr-icon { width: 56px; height: 56px; font-size: 56px; --icon-size: 56px; }`));
   }
 
   async function homeView(holder, T, { go } = here0) {

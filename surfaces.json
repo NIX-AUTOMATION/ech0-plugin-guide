@@ -9,9 +9,6 @@
       { "view": "", "label": { "es": "Areyto", "en": "Areyto" } },
       { "view": "concepto/core", "label": { "es": "Núcleo", "en": "Core" } },
       { "view": "concepto/plugins", "label": { "es": "Plugins", "en": "Plugins" } },
-      { "view": "concepto/ai", "label": { "es": "Tu IA (Agente)", "en": "Your AI (Agent)" } },
-      { "view": "concepto/memory", "label": { "es": "Memoria", "en": "Memory" } },
-      { "view": "concepto/artifacts", "label": { "es": "Artefactos", "en": "Artifacts" } },
       { "view": "concepto/store", "label": { "es": "Marketplace", "en": "Marketplace" } },
       { "view": "concepto/orbit", "label": { "es": "Orbit", "en": "Orbit" } }
     ],

@@ -20,7 +20,7 @@ WORDS = json.loads((PLUGIN / "ui" / "i18n.json").read_text(encoding="utf-8"))
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed here")
 STEPS = ["about", "plugins", "ai", "make", "share", "more"]
-KEYS = ["core", "plugins", "ai", "memory", "artifacts", "store", "orbit"]
+KEYS = ["core", "plugins", "store", "orbit"]
 
 # A small page: elements with their attributes, children and click listeners; nothing drawn. Words come from the real
 # ui/i18n.json, in Spanish.
@@ -70,7 +70,7 @@ def _home():
 @needs_node
 def test_the_home_is_the_hero_card_then_the_three_sections_in_hectors_order():
     got = _home()
-    assert got["first"] == ["div", "g-areyto-card", "|Aprende a usar ECH0 y tus plugins|Areyto"]
+    assert got["first"] == ["div", "g-areyto-card", "|Aprende a usar ECH0 y tus plugins"]
     assert got["sections"] == [["getting_started", "gr-section-title", "Primeros pasos"],
                                ["concepts", "gr-section-title", "Conceptos clave"],
                                ["plugins", "gr-section-title", "Plugins"]]
@@ -93,12 +93,11 @@ def test_each_row_opens_its_place_and_the_journey_button_keeps_its_behaviour():
 
 
 @needs_node
-def test_the_concepts_are_seven_rows_with_one_line_and_the_plugins_list_nix_first():
+def test_the_concepts_are_four_rows_with_one_line_and_the_plugins_list_nix_first():
     rows = _home()["rows"]
     assert [r[0] for r in rows[1]] == [
         "Núcleo|La base de ECH0 en tu computadora.|›", "Plugins|Todo lo que ECH0 hace viene en plugins.|›",
-        "Tu IA (Agente)|Habla con tu IA y decide qué puede usar.|›", "Memoria|Lo que tu IA aprende de ti, en tu computadora.|›",
-        "Artefactos|Páginas, apps y archivos que tu IA crea para ti.|›", "Marketplace|La tienda de plugins de ECH0.|›",
+        "Marketplace|La tienda de plugins de ECH0.|›",
         "Orbit|Tu ECH0 en todas tus computadoras.|›"]
     assert [r[0] for r in rows[2]] == ["Memoria|3 pasos|›", "Otro|Este plugin aún no trae guía|›", "mine|1 paso|›"]
 
@@ -148,6 +147,6 @@ def test_the_screen_wires_the_slices_and_loads_them_at_this_version():
     for path in ("ui/features/home/domain.js", "ui/features/home/view.js", "ui/features/concepts/view.js"):
         assert f'feature("{path}")' in SCREEN and (PLUGIN / path).is_file()
     assert "listView" not in SCREEN  # the old list is the home now
-    # The hero card is the Marketplace's: its gradient, its spacing and its name's spaced caps.
+    # The hero card is the Marketplace's: its gradient and its spacing; no name under the line (2.3.1).
     assert "linear-gradient(180deg, var(--backdrop-base, #000), var(--backdrop-arch, #7f735d))" in SCREEN
-    assert "padding: 96px 24px" in SCREEN and "letter-spacing: 0.28em" in SCREEN
+    assert "padding: 96px 24px" in SCREEN and "-name {" not in SCREEN

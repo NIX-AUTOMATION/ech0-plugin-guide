@@ -26,13 +26,12 @@ function row(ports, attrs, name, sub, to) {
 const section = (ports, key, ...rows) => ports.el("gr-stack", { gap: "8", "data-section": key },
   ports.el("gr-section-title", {}, ports.w(`home.${key}`)), ports.el("gr-stack", { gap: "0" }, ...rows));
 
-/** The hero card: Areyto's mark, its line and its name, over the theme's own gradient upside down. */
+/** The hero card: Areyto's mark and its line (no name: Hector, 1-jan-2027), over the theme's own gradient upside down. */
 export function heroCard(ports) {
   const { el, w } = ports;
   return el("div", { class: CARD, "data-hero": "" },
     el("gr-icon", { name: "mark-guide", label: "" }),
-    el("p", {}, w("home.lead")),
-    el("span", { class: `${CARD}-name`, role: "heading", "aria-level": "1" }, w("title")));
+    el("p", { role: "heading", "aria-level": "1" }, w("home.lead")));
 }
 
 /** «Primeros pasos»: the journey's progress with «Seguir» or «Volver a empezar», then one row per step. */

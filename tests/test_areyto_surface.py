@@ -1,4 +1,4 @@
-"""Areyto beside the chat (guide 2.3.0, Hector 31-dec-2026): its screen, `guias`, is a surface, so the AI lists it
+"""Areyto beside the chat (guide 2.3.0, Hector 31-dec-2026; four concepts since 2.3.1): its screen, `guias`, is a surface, so the AI lists it
 (nix-ui's surface_list), opens it beside the chat (surface_open), moves to a key concept's page (its places) and opens
 one plugin's guide by its name (the `abrir` action). The declaration is the plugin's own surfaces.json, read by nix-ui's
 domain/surfaces.py; the matching of a name is its own slice (ui/features/surface). Beside the chat a row's tap draws
@@ -25,7 +25,7 @@ HOME_DOMAIN = PLUGIN / "ui" / "features" / "home" / "domain.js"
 NIX_UI_RULES = PLUGIN.parent / "nix-ui" / "backend" / "domain" / "surfaces.py"
 NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed here")
-CONCEPTS = ["core", "plugins", "ai", "memory", "artifacts", "store", "orbit"]
+CONCEPTS = ["core", "plugins", "store", "orbit"]
 INTERNAL = ("nix-marketplace", "nix-ui", "nix-mcp", "plugin-maker", "nix.guide", "guide.json", "guias", "surface")
 
 

@@ -11,7 +11,7 @@
 export const SECTIONS = ["getting_started", "concepts", "plugins"];
 
 /** The key concepts, in their order; each one's words are `concept.<id>.title`, `.line` and `.text`. */
-export const CONCEPTS = ["core", "plugins", "ai", "memory", "artifacts", "store", "orbit"];
+export const CONCEPTS = ["core", "plugins", "store", "orbit"];
 
 const HOUSE = "nix";
 
