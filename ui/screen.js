@@ -4,8 +4,9 @@
  * the Graphite pieces the shell already uses; every text goes in with textContent (ech0Shell.el).
  *
  *   /v1/guias             Areyto's home (guide 2.2.0, Hector 30-dec-2026; ui/features/home): the Marketplace's hero
- *                         card, then «Primeros pasos» (the journey's steps), «Conceptos clave» and «Plugins» (each
- *                         installed plugin's guide), rows with a name and ›
+ *                         card, then «Primeros pasos» («Conecta tu IA», «Dar permisos», «Primeros objetivos»; 2.4.0),
+ *                         «Conceptos clave» and «Plugins» (each installed plugin's guide), rows with a name and ›
+ *   /v1/guias#objetivos   «Primeros objetivos» (guide 2.4.0, Hector 2-jan-2027): the journey's goals, each where it stands
  *   /v1/guias#recorrido   the first journey: gr-steps (static, hero), a main button and «Saltar» on every step
  *   /v1/guias#recorrido/<step>  the journey opened on that step (a row of «Primeros pasos»)
  *   /v1/guias#concepto/<id>     one key concept's page (ui/features/concepts), its words static in ui/i18n.json
@@ -369,7 +370,7 @@
   // ── Areyto's home and a key concept's page: their own feature modules ──────────────────────────────────────
   // ui/features/home (the hero card, «Primeros pasos», «Conceptos clave», «Plugins») and ui/features/concepts (one
   // concept's page), loaded once, with this version in their address so an update never keeps an old copy.
-  const VERSION = "2.3.2";
+  const VERSION = "2.4.0";
   const feature = (path) => import(api.plugins.pageUrl(NAME, path) + "?v=" + VERSION);
   let homeRead = null;
   let surfaceRead = null;
@@ -399,17 +400,27 @@
       + ` .${card} gr-icon { width: 56px; height: 56px; font-size: 56px; --icon-size: 56px; }`));
   }
 
+  /** What the system gave ECH0 (nix.permissions permissions.get, through the shell's window.ech0.system), or null when
+   *  it cannot be read: «Dar permisos» then shows no state. */
+  const permissionsRead = () => (api.system && typeof api.system.permissions === "function"
+    ? api.system.permissions().catch(() => null) : Promise.resolve(null));
+
   async function homeView(holder, T, { go } = here0) {
     const w = wordOf(T);
-    const [[, view], j, guides] = await Promise.all([home(), api.guide.journey().catch(() => null), api.plugins.guides().catch(() => [])]);
+    const [[domain, view], j, guides, permissions] = await Promise.all([home(), api.guide.journey().catch(() => null),
+      api.plugins.guides().catch(() => []), permissionsRead()]);
     // Someone who already used ECH0 found Areyto: the one-time «Nuevo: Areyto» card on Inicio has done its job.
     if (j && j.status === "offered") api.guide.hide().catch(() => { /* the card stays; nothing else depends on it */ });
     cardStyle(view.CARD);
-    const act = async (finished) => {
-      try { await (finished ? api.guide.restart() : api.guide.start()); } catch (e) { fail(e); return; }
-      go("#recorrido");
-    };
-    view.drawHome({ el, w, go, act, titleOf: (g) => titleOf(w, T, g) }, holder, { journey: j, guides, steps: STEPS });
+    view.drawHome({ el, w, go, titleOf: (g) => titleOf(w, T, g) }, holder,
+      { journey: j, guides, steps: STEPS, permissions: domain.permissionsGiven(permissions) });
+  }
+
+  async function goalsView(holder, T, { go, retitle } = here0) {
+    const w = wordOf(T);
+    const [[, view], j] = await Promise.all([home(), api.guide.journey().catch(() => null)]);
+    retitle(w("home.goals"));
+    view.drawGoals({ el, w, go }, holder, { journey: j, steps: STEPS });
   }
 
   async function conceptView(id, holder, T, { retitle } = here0) {
@@ -510,6 +521,7 @@
     const [T, domain] = await Promise.all([words(), surface()]);
     const here = hereOf(frame, domain);
     if (journey) return journeyView(holder, T, step || "", here);
+    if (view === "objetivos") return goalsView(holder, T, here);
     const concept = /^concepto\/([a-z]+)$/.exec(view || "");
     if (concept && T.es[`concept.${concept[1]}.title`]) return conceptView(concept[1], holder, T, here);
     if (view) return guideView(view, holder, T, here);

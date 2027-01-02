@@ -1,15 +1,15 @@
 /**
  * Areyto › home (guide 2.2.0): the page, in Graphite's components only (gr-row, gr-stack, gr-section-title, gr-icon,
- * gr-button) and the Marketplace's hero card (its gradient and its line, the class the screen styles).
+ * gr-card) and the Marketplace's hero card (its gradient and its line, the class the screen styles).
  *
- * The page's tools come in as ports ({el, w, go, titleOf, act}): nothing here reaches ECH0 on its own.
+ * The page's tools come in as ports ({el, w, go, titleOf}): nothing here reaches ECH0 on its own.
  *   el(tag, attrs, ...kids)  Graphite's elements, texts by textContent
  *   w(key, values)           a word of ui/i18n.json in the owner's language
  *   go(to)                   the shell's navigation
  *   titleOf(guide)           a plugin's public name
- *   act(finished)            the journey's «Seguir» / «Volver a empezar» (it starts or restarts it, then opens it)
  */
-import { CONCEPTS, conceptView, journeyFinished, pluginGuides, stepNote, stepRows, stepView, stepsDone } from "./domain.js";
+import { AI_STEP, CONCEPTS, GOALS, GOALS_VIEW, PERMISSIONS_SCREEN, conceptView, goalsDone, pluginGuides, stepNote, stepRows,
+  stepView } from "./domain.js";
 
 /** The class of the hero card; the screen adds its style once (the Marketplace's `.s-ech0-card`, the same rules). */
 export const CARD = "g-areyto-card";
@@ -21,6 +21,17 @@ function row(ports, attrs, name, sub, to) {
     sub ? el("span", { slot: "sub" }, sub) : null, el("span", { slot: "meta" }, "›"));
   r.addEventListener("click", () => go(to));
   return r;
+}
+
+/** The attributes that show a row as done (Graphite's good status and the word «Hecho»). */
+const doneAttrs = (w, done) => (done ? { status: "good", "status-label": w("finished") } : {});
+
+/** A journey step's row: its name, where it stands (not when done: the status says it) and ›, opening the journey on it. */
+function stepRow(ports, s) {
+  const { w } = ports;
+  const note = stepNote(s);
+  return row(ports, { "data-step": s.id, ...doneAttrs(w, s.state === "done") }, w(`step.${s.id}`),
+    note && s.state !== "done" ? w(note) : "", "#" + stepView(s.id));
 }
 
 /** A section: its title, then its rows inside one card (the Marketplace's own, Hector 1-jan-2027). Its rows are
@@ -37,21 +48,22 @@ export function heroCard(ports) {
     el("p", { role: "heading", "aria-level": "1" }, w("home.lead")));
 }
 
-/** «Primeros pasos»: the journey's progress with «Seguir» or «Volver a empezar», then one row per step. */
-export function gettingStarted(ports, journey, steps) {
-  const { el, w, act } = ports;
-  if (!journey) return null;
-  const finished = journeyFinished(journey);
-  const button = el("gr-button", { slot: "end", variant: finished ? "ghost" : "primary", "data-act": "journey", onclick: () => act(finished) },
-    finished ? w("start_over") : w("continue"));
-  const head = el("gr-row", { wrap: true, flush: true, "data-row": "journey" }, w("journey"),
-    el("span", { slot: "sub" }, finished ? w("finished") : w("progress", { n: stepsDone(journey), total: journey.total || steps.length })), button);
-  const rows = stepRows(journey, steps).map((s) => {
-    const note = stepNote(s);
-    const attrs = { "data-step": s.id, ...(s.state === "done" ? { status: "good", "status-label": w("finished") } : {}) };
-    return row(ports, attrs, w(`step.${s.id}`), note && s.state !== "done" ? w(note) : "", "#" + stepView(s.id));
-  });
-  return section(ports, "getting_started", head, ...rows);
+/** «Primeros pasos» (guide 2.4.0): «Conecta tu IA», «Dar permisos» (Done when `permissions` is true; no state when it
+ *  is null, unknown) and «Primeros objetivos» (Done when every goal is). */
+export function gettingStarted(ports, journey, steps, permissions = null) {
+  const { w } = ports;
+  const [ai] = stepRows(journey, steps).filter((s) => s.id === AI_STEP);
+  return section(ports, "getting_started",
+    ai ? stepRow(ports, ai) : null,
+    row(ports, { "data-row": "permissions", ...doneAttrs(w, permissions === true) }, w("home.permissions"), "", PERMISSIONS_SCREEN),
+    row(ports, { "data-row": "goals", ...doneAttrs(w, !!journey && goalsDone(journey)) }, w("home.goals"), "", "#" + GOALS_VIEW));
+}
+
+/** «Primeros objetivos»' page drawn into `holder`: one card, a row per goal of the journey, each where it stands. */
+export function drawGoals(ports, holder, { journey, steps }) {
+  const { el } = ports;
+  const rows = stepRows(journey, steps).filter((s) => GOALS.includes(s.id)).map((s) => stepRow(ports, s));
+  holder.replaceChildren(el("gr-stack", { gap: "8", "data-goals": "" }, el("gr-card", {}, el("gr-stack", { gap: "0" }, ...rows))));
 }
 
 /** «Conceptos clave»: one row per concept, its name and its one line. */
@@ -72,7 +84,7 @@ export function plugins(ports, guides) {
 }
 
 /** Areyto's home drawn into `holder`: the hero card, then the three sections in Hector's order. */
-export function drawHome(ports, holder, { journey, guides, steps }) {
-  const parts = [heroCard(ports), gettingStarted(ports, journey, steps), concepts(ports), plugins(ports, guides)];
+export function drawHome(ports, holder, { journey, guides, steps, permissions = null }) {
+  const parts = [heroCard(ports), gettingStarted(ports, journey, steps, permissions), concepts(ports), plugins(ports, guides)];
   holder.replaceChildren(ports.el("gr-stack", { gap: "40" }, ...parts.filter(Boolean)));
 }
