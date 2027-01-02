@@ -9,7 +9,7 @@
  *   titleOf(guide)           a plugin's public name
  */
 import { AI_STEP, CONCEPTS, GOALS, GOALS_VIEW, PERMISSIONS_SCREEN, conceptView, goalsDone, pluginGuides, stepNote, stepRows,
-  stepView } from "./domain.js";
+  stepView } from "./domain.js?v=2.4.1";
 
 /** The class of the hero card; the screen adds its style once (the Marketplace's `.s-ech0-card`, the same rules). */
 export const CARD = "g-areyto-card";

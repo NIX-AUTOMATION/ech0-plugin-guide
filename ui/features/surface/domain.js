@@ -5,7 +5,7 @@
  * plugin's guide by its name (`abrir`). Beside the chat a tap on a row draws its page in the same place, so the address
  * of the page under it never changes.
  */
-import { pluginGuides } from "../home/domain.js";
+import { pluginGuides } from "../home/domain.js?v=2.4.1";
 
 /** A name as people say it: no accents, no capitals, no spaces around it. */
 export const plain = (text) => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();

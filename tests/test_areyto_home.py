@@ -18,6 +18,8 @@ CONCEPTS = PLUGIN / "ui" / "features" / "concepts"
 SCREEN = (PLUGIN / "ui" / "screen.js").read_text(encoding="utf-8")
 WORDS = json.loads((PLUGIN / "ui" / "i18n.json").read_text(encoding="utf-8"))
 NODE = shutil.which("node")
+# The same address screen.js loads (with ?v=<version>), so each module is one instance, as in the app.
+V = "?v=" + json.loads((PLUGIN / "ech0.json").read_text(encoding="utf-8"))["version"]
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed here")
 STEPS = ["about", "plugins", "ai", "make", "share", "more"]
 KEYS = ["core", "plugins", "store", "orbit"]
@@ -40,8 +42,8 @@ const ports = { el, w, go: (to) => went.push(to), titleOf: (g) => (g.title ? g.t
 
 def _node(body: str):
     script = ("const WORDS = " + json.dumps(WORDS) + ";\n" + FAKE
-              + f"Promise.all([import({json.dumps((HOME / 'domain.js').as_uri())}), import({json.dumps((HOME / 'view.js').as_uri())}),"
-              f" import({json.dumps((CONCEPTS / 'view.js').as_uri())})]).then(([d, v, c]) => {{ {body} }});")
+              + f"Promise.all([import({json.dumps((HOME / 'domain.js').as_uri() + V)}), import({json.dumps((HOME / 'view.js').as_uri() + V)}),"
+              f" import({json.dumps((CONCEPTS / 'view.js').as_uri() + V)})]).then(([d, v, c]) => {{ {body} }});")
     out = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     return json.loads(out.stdout)

@@ -24,6 +24,8 @@ DOMAIN = PLUGIN / "ui" / "features" / "surface" / "domain.js"
 HOME_DOMAIN = PLUGIN / "ui" / "features" / "home" / "domain.js"
 NIX_UI_RULES = PLUGIN.parent / "nix-ui" / "backend" / "domain" / "surfaces.py"
 NODE = shutil.which("node")
+# The same address screen.js loads (with ?v=<version>), so each module is one instance, as in the app.
+V = "?v=" + json.loads((PLUGIN / "ech0.json").read_text(encoding="utf-8"))["version"]
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed here")
 CONCEPTS = ["core", "plugins", "store", "orbit"]
 INTERNAL = ("nix-marketplace", "nix-ui", "nix-mcp", "plugin-maker", "nix.guide", "guide.json", "guias", "surface")
@@ -96,7 +98,7 @@ def test_nix_ui_reads_it_whole_as_a_surface():
 
 
 def _node(body: str):
-    script = (f"Promise.all([import({json.dumps(DOMAIN.as_uri())}), import({json.dumps(HOME_DOMAIN.as_uri())})])"
+    script = (f"Promise.all([import({json.dumps(DOMAIN.as_uri() + V)}), import({json.dumps(HOME_DOMAIN.as_uri() + V)})])"
               f".then(([d, h]) => {{ {body} }});")
     out = subprocess.run([NODE, "--input-type=module", "-e", script], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr

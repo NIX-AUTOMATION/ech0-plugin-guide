@@ -36,7 +36,7 @@ def _wait(predicate, seconds=5.0):
 
 def test_the_ficha_is_api_4_and_keeps_its_interface():
     ficha = json.loads((FOLDER / "ech0.json").read_text(encoding="utf-8"))
-    assert (ficha["api"], ficha["name"], ficha["version"]) == (4, "guide", "2.4.0")
+    assert (ficha["api"], ficha["name"], ficha["version"]) == (4, "guide", "2.4.1")
     assert ficha["start"] == {"runtime": "python", "args": ["-m", "ech0_plugin"]}
     assert ficha["provides"] == [["nix.guide", 1], ["nix.tools", 1], ["nix.cards", 1]]
     # No ech0.* and no nix.os (SEAMS.md 14:00, A17); every need optional (A07).
